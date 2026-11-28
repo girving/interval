@@ -46,7 +46,6 @@ lemma Int64.mul_def (x y : Int64) : x * y = (x.toUInt64 * y.toUInt64).toInt64 :=
 @[simp] lemma Int64.n_min : Int64.minValue.toUInt64 = 2^63 := by decide +kernel
 @[simp] lemma Int64.toNat_min : Int64.minValue.toUInt64.toNat = 2^63 := rfl
 @[simp] lemma Int64.toInt_min : Int64.minValue.toInt = -2^63 := rfl
-@[simp] lemma Int64.toBitVec_min : Int64.minValue.toBitVec = 2^63 := by decide +kernel
 @[simp] lemma Int64.isNeg_min : Int64.minValue < 0 := rfl
 @[simp] lemma Int64.neg_min : -Int64.minValue = .minValue := rfl
 @[simp] lemma Int64.zero_undef : (UInt64.toInt64 0 : Int64) = 0 := rfl

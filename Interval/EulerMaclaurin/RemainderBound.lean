@@ -8,6 +8,7 @@ module
 public import Interval.EulerMaclaurin.Bernoulli
 public import Interval.EulerMaclaurin.Formula
 public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.PSeries
 
 /-!
 # Bounds for the remainder of the Euler-Maclaurin formula

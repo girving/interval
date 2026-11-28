@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 
 /-!
