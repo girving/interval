@@ -380,7 +380,7 @@ lemma UInt64.induction_nat (p : UInt64 → Prop)
 -/
 
 /-- Add with carry, producing the `{0,1}` value as an `UInt64` -/
-def addc (x y : UInt64) : UInt64 × UInt64 :=
+@[inline] def addc (x y : UInt64) : UInt64 × UInt64 :=
   let z := x + y
   (z, if z < x then 1 else 0)
 
@@ -414,7 +414,7 @@ lemma addc_eq (x y : UInt64) :
 -/
 
 /-- Split a `UInt64` into low and high 32-bit values, both represented as `UInt64` -/
-def split (x : UInt64) : UInt64 × UInt64 :=
+@[inline] def split (x : UInt64) : UInt64 × UInt64 :=
   (x.toUInt32.toUInt64, x >>> 32)
 
 @[simp] lemma UInt64.toNat_shiftRight32 {x : UInt64} : (x >>> 32).toNat = x.toNat / 2^32 := by
@@ -520,7 +520,7 @@ lemma UInt64.induction_bitvec {p : UInt64 → Prop} (h : ∀ x : BitVec 64, p (.
 -/
 
 /-- Shift right, rounding up or down correctly even for large `s` -/
-@[irreducible] def UInt64.shiftRightRound (x : UInt64) (s : UInt64) (up : Bool) : UInt64 :=
+@[irreducible, inline] def UInt64.shiftRightRound (x : UInt64) (s : UInt64) (up : Bool) : UInt64 :=
   bif s == 0 then x
   else bif 64 ≤ s then bif x == 0 || !up then 0 else 1
   else

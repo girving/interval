@@ -49,7 +49,7 @@ lemma norm (x : Interval) : x.lo = nan ↔ x.hi = nan := x.v.norm
 lemma le' (x : Interval) : x.lo ≠ nan → x.hi ≠ nan → x.lo.val ≤ x.hi.val := x.v.le'
 
 /-- Computational version of `Interval.Valid` -/
-def valid (lo hi : Floating) : Bool :=
+@[inline] def valid (lo hi : Floating) : Bool :=
   bif lo == nan then hi == nan else
   hi != nan && lo.ble hi
 
@@ -112,7 +112,7 @@ instance : One Interval where
   one := one
 
 /-- The width of an interval -/
-def size (x : Interval) : Floating := x.hi.sub x.lo true
+@[inline] def size (x : Interval) : Floating := x.hi.sub x.lo true
 
 /-- Use `nan` for `Inhabited` to indicate an error -/
 instance : Inhabited Interval where
@@ -255,7 +255,7 @@ lemma valid_mix {lo hi : Floating} (le : lo ≠ nan → hi ≠ nan → lo.val �
   le' := le
 
 /-- Assemble the interval `[lo,hi]`, propagating nans into both components -/
-@[irreducible] def mix (lo hi : Floating) (le : lo ≠ nan → hi ≠ nan → lo.val ≤ hi.val) : Interval :=
+@[irreducible, inline] def mix (lo hi : Floating) (le : lo ≠ nan → hi ≠ nan → lo.val ≤ hi.val) : Interval :=
   if n : lo = nan ∨ hi = nan then nan else {
     lo := lo
     hi := hi
@@ -663,7 +663,7 @@ instance : Coe Floating Interval where
 -/
 
 /-- Absolute value -/
-@[irreducible] def abs (x : Interval) : Interval :=
+@[irreducible, inline] def abs (x : Interval) : Interval :=
   let a := x.lo.abs
   let b := x.hi.abs
   mix (bif x.lo.n.isNeg != x.hi.n.isNeg then 0 else min a b) (a.max b) (by

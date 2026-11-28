@@ -113,12 +113,12 @@ instance : CommRing Int64 where
   zsmul := zsmulRec
 
 /-- `Int64` < is decidable -/
-instance decidableLT : @DecidableRel Int64 Int64 (· < ·)
-  | a, b => by dsimp [LT.lt, Int64.lt]; infer_instance
+instance decidableLT : @DecidableRel Int64 Int64 (· < ·) :=
+  fun a b ↦ Int64.decLt a b
 
 /-- `Int64` ≤ is decidable -/
-instance decidableLE : @DecidableRel Int64 Int64 (· ≤ ·)
-  | a, b => by dsimp [LE.le, Int64.le]; infer_instance
+instance decidableLE : @DecidableRel Int64 Int64 (· ≤ ·) :=
+  fun a b ↦ Int64.decLe a b
 
 /-- Negation preserves `min` -/
 @[simp] lemma Int64.neg_eq_min {x : Int64} : (-x) = minValue ↔ x = minValue := by
@@ -499,7 +499,7 @@ lemma Int64.sub_le' {x y : Int64} (h : minValue + y ≤ x) : x - y ≤ x := by
 -/
 
 /-- I now use `x < 0` directly in most places, but we record this for backwards compatibility -/
-def Int64.isNeg (x : Int64) : Bool := x < 0
+@[inline] def Int64.isNeg (x : Int64) : Bool := x < 0
 
 /-- Show that `Int64 → ℤ` is the same as we used to define it -/
 lemma Int64.toInt_eq_if (x : Int64) :
@@ -542,7 +542,7 @@ lemma Int64.induction_nat (p : Int64 → Prop)
 -/
 
 /-- Alterantive abs which is better behaved, by has to change type -/
-def Int64.uabs (x : Int64) : UInt64 :=
+@[inline] def Int64.uabs (x : Int64) : UInt64 :=
   if x < 0 then -x.toUInt64 else x.toUInt64
 
 @[simp] lemma Int64.abs_zero : (0 : Int64).abs = 0 := rfl
@@ -782,7 +782,7 @@ lemma Int64.coe_shiftLeft {x : Int64} {s : UInt64} (s64 : s.toNat < 64)
 -/
 
 /-- Shift right, rounding up or down -/
-@[irreducible] def Int64.shiftRightRound (x : Int64) (s : UInt64) (up : Bool) : Int64 :=
+@[irreducible, inline] def Int64.shiftRightRound (x : Int64) (s : UInt64) (up : Bool) : Int64 :=
   if x < 0 then
     -- We need arithmetic shifting, which is easiest to do by taking bitwise complement.
     -- However, this fails if `x = min`, so we handle that case separately.

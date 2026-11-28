@@ -14,13 +14,17 @@ open Set
 /-- 128-bit twos complement signed integers -/
 @[ext] structure Int128 where
   n : UInt128
-  deriving DecidableEq, BEq
+  deriving BEq
+
+/-- Equality is decided field by field. This is written out, not derived, so that it inlines. -/
+@[inline] instance : DecidableEq Int128 := fun x y ↦
+  decidable_of_iff (x.n = y.n) (by cases x; cases y; simp)
 
 namespace Int128
 
-@[irreducible] def isNeg (x : Int128) : Bool := 9223372036854775808 ≤ x.n.hi
+@[irreducible, inline] def isNeg (x : Int128) : Bool := 9223372036854775808 ≤ x.n.hi
 
-@[irreducible] def min : Int128 := ⟨⟨0, 9223372036854775808⟩⟩
+@[irreducible, inline] def min : Int128 := ⟨⟨0, 9223372036854775808⟩⟩
 
 instance : Zero Int128 where zero := ⟨0⟩
 @[simp] lemma n_zero : (0 : Int128).n = 0 := rfl
@@ -37,7 +41,7 @@ lemma isNeg_eq_le_toNat (x : Int128) : x.isNeg = decide (2^127 ≤ x.n.toNat) :=
 ### Conversion from other integer types
 -/
 
-@[coe] def of_lo (x : UInt64) : Int128 :=
+@[coe, inline] def of_lo (x : UInt64) : Int128 :=
   ⟨⟨x, 0⟩⟩
 
 /-- `UInt64` coerces to `Int128` -/
@@ -45,11 +49,11 @@ instance : Coe UInt64 Int128 where
   coe := of_lo
 
 /-- Wrap around conversion from `ℕ` -/
-@[irreducible] def ofNat (x : ℕ) : Int128 :=
+@[irreducible, inline] def ofNat (x : ℕ) : Int128 :=
   ⟨.ofNat x⟩
 
 /-- Wrap around conversion from `ℤ` -/
-@[irreducible] def ofInt (x : ℤ) : Int128 :=
+@[irreducible, inline] def ofInt (x : ℤ) : Int128 :=
   ⟨.ofInt x⟩
 
 lemma n_ofInt (x : ℤ) : (Int128.ofInt x).n = .ofInt x := by

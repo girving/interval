@@ -53,7 +53,9 @@ lemma mul_n_le {x y : Floating} (x0 : 0 ≤ x.val) (y0 : 0 ≤ y.val) :
   -- Round to a single word
   let r : UInt64 := z.hi + bif z.lo != 0 && up then 1 else 0
   -- If we round up too much, shift down by one
-  bif r == 2^63 then (2^62, s - 1) else (r, s)
+  -- Branch free, since a pair that leaves a branch would be allocated
+  let c := (r == 2^63).toUInt64
+  (r >>> c, s - c)
 
 /-- `mul_norm` returns a normalized, correctly rounded value.
 
@@ -71,7 +73,17 @@ lemma mul_norm_correct (n : UInt128) (up : Bool) (n0 : n ≠ 0) (lo : n.toNat �
   generalize hz : n <<< s = z
   generalize hb : (bif z.lo != 0 && up then (1 : UInt64) else 0) = b
   generalize hr : z.hi + b = r
-  generalize hp : (bif r == 2^63 then (2^(62 : ℕ), s - 1) else (r, s)) = p
+  generalize hp' : (r >>> (r == 2^63).toUInt64, s - (r == 2^63).toUInt64) = p
+  have hp : (bif r == 2^63 then (2^(62 : ℕ), s - 1) else (r, s)) = p := by
+    rw [← hp']
+    have t1 : (2^63 : UInt64) >>> 1 = 2^(62 : ℕ) := by decide +kernel
+    have t2 : true.toUInt64 = 1 := by decide +kernel
+    have f2 : false.toUInt64 = 0 := by decide +kernel
+    by_cases e : r = 2^63
+    · simp only [e, beq_self_eq_true, Bool.cond_true, t2, t1]
+    · simp only [beq_eq_false_iff_ne.mpr e, f2, UInt64.shiftRight_zero, sub_zero,
+        Bool.cond_false]
+  clear hp'
   simp only [mem_Ico]
   simp only [UInt64.eq_iff_toNat_eq, UInt128.toNat_log2, UInt128.eq_iff_toNat_eq,
     UInt128.toNat_shiftLeft', UInt64.toNat_add] at ht hz hb hr hs hp
@@ -219,7 +231,7 @@ lemma valid_mul_finish (n : UInt64) (s : Int128) (norm : n.toNat ∈ Ico (2^62) 
   mul_finish n.1 e up (mul_norm_correct z up z0 (mul_n_le x0 y0)).1
 
 /-- Floating point multiply -/
-@[irreducible] def mul (x y : Floating) (up : Bool) : Floating :=
+@[irreducible, inline] def mul (x y : Floating) (up : Bool) : Floating :=
   if n : x = nan ∨ y = nan then nan else
   let p := x.n.isNeg != y.n.isNeg
   let z := mul_of_nonneg x.abs y.abs (up != p)

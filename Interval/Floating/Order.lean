@@ -16,14 +16,14 @@ open scoped Real
 namespace Floating
 
 /-- Unlike `Float`, we don't worry about `nan` for our comparisons -/
-@[irreducible] def blt (x y : Floating) : Bool :=
+@[irreducible, inline] def blt (x y : Floating) : Bool :=
   let xn := x.n.isNeg
   let yn := y.n.isNeg
   xn > yn || (xn == yn &&
     ((bif xn then x.s > y.s else x.s < y.s) || (x.s == y.s && x.n.toUInt64 < y.n.toUInt64)))
 
 /-- Unlike `Float`, we don't worry about `nan` for our comparisons -/
-@[irreducible] def ble (x y : Floating) : Bool := !(y.blt x)
+@[irreducible, inline] def ble (x y : Floating) : Bool := !(y.blt x)
 
 -- Ordering instances
 instance : LT Floating where lt x y := x.blt y
@@ -37,7 +37,7 @@ instance : Min Floating where min x y := bif x.ble y then x else y
 instance : Max Floating where max x y := bif x.ble y then y else x
 
 /-- A version of `max` that propagates `nan` -/
-@[irreducible] def max (x y : Floating) : Floating :=
+@[irreducible, inline] def max (x y : Floating) : Floating :=
   -min (-x) (-y)
 
 /-- Turn `blt` into `<` -/

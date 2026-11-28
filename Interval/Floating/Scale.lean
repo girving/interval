@@ -18,7 +18,7 @@ namespace Floating
 variable {x : Floating} {x' : ℝ}
 
 /-- Scale by changing the exponent -/
-@[irreducible] def scaleB (x : Floating) (t : Int64) : Floating :=
+@[irreducible, inline] def scaleB (x : Floating) (t : Int64) : Floating :=
   bif x == 0 then 0 else
   if t < 0 then
     let t := (-t).toUInt64
@@ -90,7 +90,7 @@ lemma val_scaleB {x : Floating} {t : Int64} (n : x.scaleB t ≠ nan) :
 ### Dividing by two
 -/
 
-@[irreducible] def div2 (x : Floating) : Floating := x.scaleB (-1)
+@[irreducible, inline] def div2 (x : Floating) : Floating := x.scaleB (-1)
 
 instance : Div2 Floating where
   div2 := Floating.div2

@@ -21,10 +21,14 @@ open Classical
 @[ext, unbox] structure UInt128 where
   lo : UInt64
   hi : UInt64
-  deriving DecidableEq, BEq
+  deriving BEq
+
+/-- Equality is decided field by field. This is written out, not derived, so that it inlines. -/
+@[inline] instance : DecidableEq UInt128 := fun x y ↦
+  decidable_of_iff (x.lo = y.lo ∧ x.hi = y.hi) (by cases x; cases y; simp)
 
 def UInt128.size : ℕ := 2^128
-def UInt128.max : UInt128 := ⟨UInt64.max, UInt64.max⟩
+@[inline] def UInt128.max : UInt128 := ⟨UInt64.max, UInt64.max⟩
 
 instance : Zero UInt128 where
   zero := ⟨0, 0⟩
@@ -103,7 +107,7 @@ lemma UInt128.ne_zero_iff (x : UInt128) : x ≠ 0 ↔ x.toNat ≠ 0 := by
 @[simp] lemma UInt128.toNat_lo {x : UInt128} (h : x.toNat < 2^64) : x.lo.toNat = x.toNat := by
   rw [toNat_def] at h ⊢; norm_num; linarith
 
-def UInt128.blt (x y : UInt128) : Bool :=
+@[inline] def UInt128.blt (x y : UInt128) : Bool :=
   x.hi < y.hi || (x.hi == y.hi && x.lo < y.lo)
 
 /-- `UInt128` has nice equality -/
@@ -191,7 +195,7 @@ instance : LawfulBEq UInt128 where
 ### 128-bit increment
 -/
 
-@[irreducible] def UInt128.succ (x : UInt128) : UInt128 :=
+@[irreducible, inline] def UInt128.succ (x : UInt128) : UInt128 :=
   let lo := x.lo + 1
   { lo := lo
     hi := x.hi + bif lo == 0 then 1 else 0 }
@@ -292,7 +296,7 @@ lemma UInt128.toNat_neg (x : UInt128) : (-x).toNat = if x = 0 then 0 else 2^128 
 ### 128-bit addition and (twos complement) subtraction
 -/
 
-@[irreducible] def UInt128.add (x y : UInt128) : UInt128 :=
+@[irreducible, inline] def UInt128.add (x y : UInt128) : UInt128 :=
   let (x0,x1) := addc x.lo y.lo
   ⟨x0, x1 + x.hi + y.hi⟩
 
@@ -380,7 +384,7 @@ Using `addc`, we have
 -/
 
 /-- All the bits of two `UInt64` multiplied together -/
-@[irreducible] def mul128 (x y : UInt64) : UInt128 :=
+@[irreducible, inline] def mul128 (x y : UInt64) : UInt128 :=
   let (x0,x1) := split x
   let (y0,y1) := split y
   let (a1,a3) := addc (x1 * y0) (x0 * y1)
@@ -452,7 +456,7 @@ lemma toNat_mul128_mod (x y : UInt64) : (mul128 x y).toNat % 2^128 = x.toNat * y
 -/
 
 /-- Multiply by `2^(s % 128)`, discarding overflow bits -/
-@[irreducible] def UInt128.shiftLeft (x : UInt128) (s : UInt64) : UInt128 :=
+@[irreducible, inline] def UInt128.shiftLeft (x : UInt128) (s : UInt64) : UInt128 :=
   let s := s.land 127
   { lo := bif s < 64 then x.lo <<< s else 0
     hi := bif s == 0 then x.hi
@@ -460,7 +464,7 @@ lemma toNat_mul128_mod (x y : UInt64) : (mul128 x y).toNat % 2^128 = x.toNat * y
           else x.lo <<< (s - 64) }
 
 /-- Divide by `2^(s % 128)`, rounding down -/
-@[irreducible] def UInt128.shiftRight (x : UInt128) (s : UInt64) : UInt128 :=
+@[irreducible, inline] def UInt128.shiftRight (x : UInt128) (s : UInt64) : UInt128 :=
   let s := s.land 127
   { lo := bif s == 0 then x.lo
           else bif s < 64 then x.lo >>> s ||| x.hi <<< (64-s)
@@ -477,7 +481,7 @@ lemma UInt128.shiftLeft_def (x : UInt128) (s : UInt64) : x <<< s = x.shiftLeft s
 lemma UInt128.shiftRight_def (x : UInt128) (s : UInt64) : x >>> s = x.shiftRight s := rfl
 
 /-- Divide by `2^s`, rounding up or down -/
-@[irreducible] def UInt128.shiftRightRound (x : UInt128) (s : UInt64) (up : Bool) :
+@[irreducible, inline] def UInt128.shiftRightRound (x : UInt128) (s : UInt64) (up : Bool) :
     UInt128 :=
   bif s == 0 then x
   else bif 128 ≤ s then bif x == 0 || !up then 0 else 1
@@ -876,7 +880,7 @@ lemma UInt128.shiftLeftSaturate_eq {x : UInt128} {s : UInt64}
 ### `log2`
 -/
 
-@[irreducible] def UInt128.log2 (x : UInt128) : UInt64 :=
+@[irreducible, inline] def UInt128.log2 (x : UInt128) : UInt64 :=
   bif x.hi == 0 then x.lo.fast_log2
   else x.hi.fast_log2 + 64
 

@@ -27,13 +27,13 @@ variable {x y : Floating} {x' y' : ℝ}
 
 /-- Adjust an exponent for addition.  The result is `(t, d+1)`, where `d - 65` is the amount
     to shift left by, and `t` is the final exponent. -/
-@[irreducible] def add_adjust (l s : UInt64) : UInt64 × UInt64 :=
+@[irreducible, inline] def add_adjust (l s : UInt64) : UInt64 × UInt64 :=
   bif l == 127 then ⟨s+1, 0⟩ else
   let (s, d) := lower (126 - l) s
   (s, d + 1)
 
 /-- Abbreviation for our expanded `n` value -/
-def add_n (r : UInt128) (s : UInt64) (up : Bool) : Int64 :=
+@[inline] def add_n (r : UInt128) (s : UInt64) (up : Bool) : Int64 :=
   (if 65 ≤ (add_adjust r.log2 s).2
     then r.lo <<< ((add_adjust r.log2 s).2 - 65)
     else (r.shiftRightRound (65 - (add_adjust r.log2 s).2) up).lo).toInt64
@@ -284,7 +284,7 @@ lemma valid_small_shift1 {n s : UInt64} (n63 : n ≠ 2^63) (n0 : n ≠ 0)
         not_le, n_le.lt_iff_ne, ne_eq, not_not, UInt64.toUInt64_toInt64] using n63
 
 /-- Turn an almost normalized (`n ≤ 2^63`) value into a `Floating`, shifting right by at most 1 -/
-@[irreducible] def small_shift (n s : UInt64)
+@[irreducible, inline] def small_shift (n s : UInt64)
     (le_n : n.toInt64 ≠ 0 → n.toInt64 ≠ Int64.minValue → s ≠ 0 → 2^62 ≤ n.toNat)
     (n_le : n.toNat ≤ 2^63) : Floating :=
   if n63 : n = 2^63 then
@@ -299,7 +299,7 @@ lemma valid_small_shift1 {n s : UInt64} (n63 : n ≠ 2^63) (n0 : n ≠ 0)
     v := valid_small_shift1 n63 n0 le_n n_le }
 
 /-- Turn an `r * 2^(s - 64 - 2^63)` value into a `Floating` -/
-@[irreducible] def add_shift_r (r : UInt128) (s : UInt64) (up : Bool) :
+@[irreducible, inline] def add_shift_r (r : UInt128) (s : UInt64) (up : Bool) :
     Floating :=
   let l := r.log2
   bif l == 127 && s == .max then nan else
@@ -452,11 +452,11 @@ lemma toNat_hi_sub_128 {x : UInt64} {y : UInt128} (yx : y.toNat ≤ x.toNat * 2^
   bif z then -r else r
 
 /-- Absolute value comparison, ignoring special cases -/
-@[irreducible] def add_bigger (x y : Floating) : Bool :=
+@[irreducible, inline] def add_bigger (x y : Floating) : Bool :=
   bif x.s == y.s then y.n.uabs ≤ x.n.uabs else y.s < x.s
 
 /-- Exactly rounded floating point addition -/
-@[irreducible] def add (x y : Floating) (up : Bool) : Floating :=
+@[irreducible, inline] def add (x y : Floating) (up : Bool) : Floating :=
   -- Handle special cases
   bif x == 0 || y == nan then y else
   bif y == 0 || x == nan then x else
@@ -756,7 +756,7 @@ lemma le_add {x y : Floating} (n : x.add y true ≠ nan) :
 We use `x - y = x + -y`.
 -/
 
-@[irreducible] def sub (x y : Floating) (up : Bool) : Floating :=
+@[irreducible, inline] def sub (x y : Floating) (up : Bool) : Floating :=
   x.add (-y) up
 
 /-- Definition lemma for easy of use -/

@@ -14,7 +14,7 @@ namespace Floating
 
 /-- Decrease `s` by `g` if possible, saturating at `s = 0`.
     We return `(t, s - t)` where `t` is the normalized exponent. -/
-@[irreducible, specialize] def lower (g s : UInt64) : UInt64 × UInt64 :=
+@[irreducible, inline] def lower (g s : UInt64) : UInt64 × UInt64 :=
   let t := bif s < g then 0 else s - g
   ⟨t, s - t⟩
 
@@ -142,7 +142,7 @@ lemma valid_of_ns {n : Int64} {s : UInt64} (nm : n ≠ .minValue) (n0 : n ≠ 0)
   norm := of_ns_norm n0 nm }
 
 /-- Construct a `Floating` given possibly non-standardized `n, s` -/
-@[irreducible] def of_ns (n : Int64) (s : UInt64) : Floating :=
+@[irreducible, inline] def of_ns (n : Int64) (s : UInt64) : Floating :=
   if nm : n = .minValue then nan else
   if n0 : n = 0 then 0 else
   -- If `n` is small, we decrease `s` until either `n` has the high bit set or `s = 0`

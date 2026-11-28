@@ -35,7 +35,7 @@ lemma valid_abs {x : Floating} : Valid x.n.uabs.toInt64 x.s where
     · exact nm
 
 /-- Absolute value -/
-@[irreducible] def abs (x : Floating) : Floating where
+@[irreducible, inline] def abs (x : Floating) : Floating where
   n := x.n.uabs.toInt64
   s := x.s
   v := valid_abs

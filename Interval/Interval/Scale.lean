@@ -19,7 +19,7 @@ namespace Interval
 variable {x : Interval} {x' : ℝ}
 
 /-- Scale by changing the exponent -/
-@[irreducible] def scaleB (x : Interval) (t : Int64) : Interval :=
+@[irreducible, inline] def scaleB (x : Interval) (t : Int64) : Interval :=
   mix (x.lo.scaleB t) (x.hi.scaleB t) (by
     intro n0 n1
     simp only [ne_eq, n0, not_false_eq_true, Floating.val_scaleB, n1, two_zpow_pos,
@@ -88,7 +88,7 @@ lemma ne_nan_of_scaleB' {t : Fixed 0} (n : x.scaleB' t ≠ nan) :
 ### Dividing by two
 -/
 
-@[irreducible] def div2 (x : Interval) : Interval :=
+@[irreducible, inline] def div2 (x : Interval) : Interval :=
   mix (x.lo.div2) (x.hi.div2) (by
     intro n0 n1
     simp only [ne_eq, n0, not_false_eq_true, Floating.val_div2, n1]

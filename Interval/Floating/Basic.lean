@@ -44,7 +44,11 @@ structure Floating.Valid (n : Int64) (s : UInt64) : Prop where
   s : UInt64
   /-- We're valid and normalized -/
   v : Floating.Valid n s
-  deriving DecidableEq
+
+/-- Equality is decided field by field. This is written out, not derived, so that it inlines: the
+derived instance is a function of two heap objects, which would force callers to allocate them. -/
+@[inline] instance : DecidableEq Floating := fun x y ↦
+  decidable_of_iff (x.n = y.n ∧ x.s = y.s) (by cases x; cases y; simp)
 
 namespace Floating
 
@@ -282,7 +286,7 @@ lemma val_of_nonneg {x : Floating} (x0 : 0 ≤ x.val) :
 -/
 
 /-- The smallest normalized floating point value -/
-@[irreducible] def min_norm : Floating :=
+@[irreducible, inline] def min_norm : Floating :=
   ⟨UInt64.toInt64 ⟨2^62⟩, 0, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 @[simp] lemma min_norm_ne_nan : min_norm ≠ nan := by unfold min_norm nan; decide +kernel

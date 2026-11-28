@@ -144,7 +144,7 @@ variable {x y : Interval} {x' y' : ℝ}
 -/
 
 /-- Multiply two intervals -/
-@[irreducible] def mul (x : Interval) (y : Interval) : Interval :=
+@[irreducible, inline] def mul (x : Interval) (y : Interval) : Interval :=
   (x.premul y).mix' ⟨_, approx_premul x.lo_mem y.lo_mem⟩
 
 /-- `* = mul` -/
@@ -183,7 +183,7 @@ lemma ne_nan_of_mul {x : Interval} {y : Interval} (n : x * y ≠ nan) : x ≠ na
 -/
 
 /-- Multiply two `Floating`s, producing an `Interval -/
-@[irreducible] def float_mul_float (x : Floating) (y : Floating) : Interval :=
+@[irreducible, inline] def float_mul_float (x : Floating) (y : Floating) : Interval :=
   mix (x.mul y false) (x.mul y true)
     (fun n0 n1 ↦ le_trans (Floating.mul_le n0) (Floating.le_mul n1))
 
@@ -223,7 +223,7 @@ lemma ne_nan_of_float_mul_float {x : Floating} {y : Floating}
 -/
 
 /-- Multiply times a `Floating` -/
-@[irreducible] def mul_float (x : Interval) (y : Floating) : Interval :=
+@[irreducible, inline] def mul_float (x : Interval) (y : Floating) : Interval :=
   let t := bif y.n.isNeg then (x.hi, x.lo) else (x.lo, x.hi)
   mix (t.1.mul y false) (t.2.mul y true) (by
     intro n0 n1
@@ -281,7 +281,7 @@ lemma ne_nan_of_float_mul_float {x : Floating} {y : Floating}
 -/
 
 /-- Tighter than `mul x x` -/
-@[irreducible] def sqr (x : Interval) : Interval :=
+@[irreducible, inline] def sqr (x : Interval) : Interval :=
   if m : x.lo.n.isNeg != x.hi.n.isNeg then  -- x has mixed sign
     mix 0 ((x.lo.mul x.lo true).max (x.hi.mul x.hi true)) (by
       intro _ n
