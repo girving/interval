@@ -503,38 +503,6 @@ lemma valid_inter {x y : Interval} (t : ∃ a : ℝ, approx x a ∧ approx y a)
     (ax : approx x a) (ay : approx y a) : approx (x.inter y t) a := by
   simp only [approx_inter_iff, ax, ay, and_self]
 
-/-- Whether two intervals have a point in common, treating `nan` as everything -/
-def overlap (x y : Interval) : Bool :=
-  x == nan || y == nan || (x.lo ≤ y.hi && y.lo ≤ x.hi)
-
-/-- Overlapping intervals approximate a common value -/
-lemma exists_approx_of_overlap {x y : Interval} (h : x.overlap y) :
-    ∃ a : ℝ, approx x a ∧ approx y a := by
-  by_cases xn : x = nan
-  · exact ⟨y.lo.val, by simp only [xn, approx_nan], lo_mem⟩
-  by_cases yn : y = nan
-  · exact ⟨x.lo.val, lo_mem, by simp only [yn, approx_nan]⟩
-  have h : x.lo.val ≤ y.hi.val ∧ y.lo.val ≤ x.hi.val := by simpa [overlap, xn, yn] using h
-  refine ⟨max x.lo.val y.lo.val, ?_, ?_⟩
-  · simp [approx_eq_Icc xn, h.2]
-  · simp [approx_eq_Icc yn, h.1]
-
-/-- Total intersection: `nan` if the intervals are disjoint. Like `inter`, the result is tighter
-than both arguments, and `nan` arguments are dropped. -/
-instance : Inter Interval where
-  inter x y := if h : x.overlap y then x.inter y (exists_approx_of_overlap h) else nan
-
-lemma inter_def (x y : Interval) :
-    x ∩ y = if h : x.overlap y then x.inter y (exists_approx_of_overlap h) else nan := rfl
-
-/-- Total intersection respects `approx` -/
-@[approx] lemma approx_inter' {a : ℝ} {x y : Interval} (ax : approx x a) (ay : approx y a) :
-    approx (x ∩ y) a := by
-  rw [inter_def]
-  split_ifs
-  · exact approx_inter ax ay
-  · simp only [approx_nan]
-
 /-!
 ### Addition and subtraction
 -/
