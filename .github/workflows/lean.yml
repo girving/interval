@@ -21,9 +21,21 @@ jobs:
         with:
           check-reservoir-eligibility: true
       
-      # Building the API docs regenerates Mathlib's docs whenever the Mathlib pin moves, which runs out
-      # of memory on the standard runner. Don't fail the build over it: the docs stay at their last
-      # successful deployment until this step passes again.
+      # Building the API docs regenerates the docs of Lean and Mathlib whenever their pins move, which
+      # needs more memory than the standard runner has: processes then fail to start with "not enough
+      # memory". Swap and relaxed overcommit get it through.
+      - name: Add swap for the API docs build
+        if: github.ref == 'refs/heads/main'
+        run: |
+          sudo swapoff -a
+          sudo fallocate -l 24G /mnt/docs-swap
+          sudo chmod 600 /mnt/docs-swap
+          sudo mkswap /mnt/docs-swap
+          sudo swapon /mnt/docs-swap
+          sudo sysctl vm.overcommit_memory=1
+          free -h
+          df -h / /mnt
+
       - name: Build and Deploy API-DOCS
         if: github.ref == 'refs/heads/main'
         continue-on-error: true
