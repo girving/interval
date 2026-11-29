@@ -21,6 +21,10 @@ jobs:
         with:
           check-reservoir-eligibility: true
       
+      # Building the API docs regenerates Mathlib's docs whenever the Mathlib pin moves, which runs out
+      # of memory on the standard runner. Don't fail the build over it: the docs stay at their last
+      # successful deployment until this step passes again.
       - name: Build and Deploy API-DOCS
         if: github.ref == 'refs/heads/main'
+        continue-on-error: true
         uses: leanprover-community/docgen-action@v1
