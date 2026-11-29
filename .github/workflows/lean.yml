@@ -38,5 +38,4 @@ jobs:
 
       - name: Build and Deploy API-DOCS
         if: github.ref == 'refs/heads/main'
-        continue-on-error: true
         uses: leanprover-community/docgen-action@v1
